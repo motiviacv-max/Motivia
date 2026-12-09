@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Motivia - Lettre de motivation en 1 clic</title>
+<style>
+body{font-family:Arial,sans-serif;max-width:600px;margin:0 auto;padding:16px;background:#f5f7fb;color:#222}
+h1{color:#2b5cff}
+label{display:block;margin-top:12px;font-weight:bold}
+input,textarea{width:100%;padding:10px;margin-top:4px;border:1px solid #ccc;border-radius:8px;font-size:16px;box-sizing:border-box}
+button{width:100%;margin-top:16px;padding:14px;background:#2b5cff;color:#fff;border:0;border-radius:8px;font-size:17px}
+#resultat{white-space:pre-wrap;background:#fff;padding:14px;border-radius:8px;margin-top:16px;display:none}
+</style>
+</head>
+<body>
+<h1>Motivia</h1>
+<p>Ta lettre de motivation prête en quelques secondes.</p>
+
+<label>Poste visé</label>
+<input id="poste" placeholder="Ex : Électricien installateur">
+
+<label>Entreprise</label>
+<input id="entreprise" placeholder="Ex : Société ABC">
+
+<label>Ton profil (études, expériences, compétences)</label>
+<textarea id="profil" rows="6" placeholder="Décris ton parcours en quelques lignes"></textarea>
+
+<button id="btn" onclick="generer()">Générer ma lettre</button>
+<div id="resultat"></div>
+
+<script>
+async function generer(){
+  const btn=document.getElementById('btn');
+  const res=document.getElementById('resultat');
+  const data={poste:poste.value,entreprise:entreprise.value,profil:profil.value};
+  if(!data.poste||!data.profil){alert('Remplis au moins le poste et ton profil.');return;}
+  btn.disabled=true;btn.textContent='Génération en cours...';
+  try{
+    const r=await fetch('/.netlify/functions/generate',{method:'POST',body:JSON.stringify(data)});
+    const j=await r.json();
+    res.textContent=j.texte||j.erreur||'Erreur inconnue';
+  }catch(e){res.textContent='Erreur de connexion.';}
+  res.style.display='block';
+  btn.disabled=false;btn.textContent='Générer ma lettre';
+}
+</script>
+</body>
+</html>
